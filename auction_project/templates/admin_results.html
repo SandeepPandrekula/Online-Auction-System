@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 style="color:#ffd700;"><i class="fas fa-trophy me-2"></i>Auction Results</h2>
+    <p class="text-muted mb-0">Complete overview of all auctions and winners</p>
+  </div>
+  <a href="/create" class="btn btn-gold"><i class="fas fa-plus me-1"></i>New Auction</a>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#0f0f1a;">
+          <tr>
+            <th>#</th>
+            <th>Auction Title</th>
+            <th>Starting Price</th>
+            <th>Final Bid</th>
+            <th>Total Bids</th>
+            <th>Winner</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          {% set ended = r["end_time"] and now > r["end_time"] %}
+          <tr>
+            <td class="text-muted">{{ r["id"] }}</td>
+            <td><strong>{{ r["title"] }}</strong></td>
+            <td class="text-muted">&#8377;{{ "%.2f"|format(r["starting_price"]) }}</td>
+            <td class="price-tag">&#8377;{{ "%.2f"|format(r["highest_bid"]) }}</td>
+            <td>
+              <span style="background:#0f3460; color:#aaa; padding:2px 8px; border-radius:10px; font-size:0.85rem;">
+                {{ r["total_bids"] }} bids
+              </span>
+            </td>
+            <td>
+              {% if r["winner"] %}
+                <span style="color:#28a745;">
+                  <i class="fas fa-crown me-1" style="color:#ffd700;"></i>{{ r["winner"] }}
+                </span>
+              {% else %}
+                <span class="text-muted">No bids yet</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if ended %}
+                <span class="ended-badge">Ended</span>
+              {% else %}
+                <span class="live-badge">&#9679; Live</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="d-flex gap-1">
+                <a href="/auction/{{ r['id'] }}" class="btn btn-sm btn-outline-warning">View</a>
+                <a href="/admin/delete/{{ r['id'] }}" class="btn btn-sm btn-outline-danger"
+                   onclick="return confirm('Delete this auction and all its bids?')">Delete</a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">
+              No auctions yet. <a href="/create" style="color:#ffd700;">Create one</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if results %}
+<div class="row g-3 mt-2">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number">{{ results|length }}</div>
+      <div style="color:#aaa;">Total Auctions</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number">{{ results|selectattr("winner")|list|length }}</div>
+      <div style="color:#aaa;">Auctions with Winners</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number">{{ results|sum(attribute="total_bids") }}</div>
+      <div style="color:#aaa;">Total Bids Placed</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number">&#8377;{{ "%.0f"|format(results|sum(attribute="highest_bid")) }}</div>
+      <div style="color:#aaa;">Total Bid Value</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

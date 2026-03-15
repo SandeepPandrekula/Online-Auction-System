@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-header">
+    <h1>🏆 Auction Results</h1>
+    <p>Complete overview of all auctions and their winners</p>
+</div>
+
+{% if results %}
+<div class="results-grid">
+    {% for r in results %}
+    <div class="result-card {% if r['winner'] %}result-won{% else %}result-nobids{% endif %}">
+        <div class="result-card-top">
+            <h3>{{ r["title"] }}</h3>
+            <span class="result-badge">
+                {% if r["winner"] %}WINNER FOUND{% else %}NO BIDS{% endif %}
+            </span>
+        </div>
+        <div class="result-details">
+            <div class="result-row">
+                <span>💰 Final Bid</span>
+                <strong>₹{{ "%.2f"|format(r["highest_bid"]) }}</strong>
+            </div>
+            <div class="result-row">
+                <span>📊 Starting Price</span>
+                <span>₹{{ "%.2f"|format(r["starting_price"]) }}</span>
+            </div>
+            <div class="result-row">
+                <span>🔨 Total Bids</span>
+                <span>{{ r["total_bids"] }}</span>
+            </div>
+            <div class="result-row">
+                <span>📅 End Time</span>
+                <span>{{ r["end_time"] or "—" }}</span>
+            </div>
+        </div>
+        <div class="result-winner">
+            {% if r["winner"] %}
+            <div class="winner-display">
+                <div class="winner-avatar">{{ r["winner"][0]|upper }}</div>
+                <div>
+                    <div class="winner-label">🏆 Winner</div>
+                    <div class="winner-name">{{ r["winner"] }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-winner">No bids placed on this auction</div>
+            {% endif %}
+        </div>
+        <a href="/auction/{{ r['id'] }}" class="btn-view-auction">View Full Details</a>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🏆</div>
+    <h3>No auctions yet</h3>
+    <p>Create your first auction to see results here.</p>
+    <a href="/create" class="btn-primary">Create Auction</a>
+</div>
+{% endif %}
+
+{% endblock %}

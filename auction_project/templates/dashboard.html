@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+ 
+{% if session.get("role") == "admin" %}
+<!-- ── ADMIN DASHBOARD ── -->
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h2 style="color:#ffd700;"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h2>
+    <p class="text-muted mb-0">Welcome back, <strong style="color:#ffd700;">{{ session.username }}</strong></p>
+  </div>
+  <span class="badge-admin ms-3">ADMIN</span>
+</div>
+ 
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-number">{{ total_auctions }}</div>
+      <div style="color:#aaa;">Total Auctions</div>
+      <i class="fas fa-gavel mt-1" style="color:#ffd70066;"></i>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-number">{{ total_users }}</div>
+      <div style="color:#aaa;">Registered Users</div>
+      <i class="fas fa-users mt-1" style="color:#ffd70066;"></i>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card">
+      <div class="stat-number">{{ total_bids }}</div>
+      <div style="color:#aaa;">Total Bids Placed</div>
+      <i class="fas fa-hand-paper mt-1" style="color:#ffd70066;"></i>
+    </div>
+  </div>
+</div>
+ 
+<!-- Quick Actions -->
+<div class="row g-3 mb-4">
+  <div class="col-md-6">
+    <a href="/create" class="btn btn-gold w-100 py-3">
+      <i class="fas fa-plus-circle me-2"></i>Create New Auction
+    </a>
+  </div>
+  <div class="col-md-6">
+    <a href="/results" class="btn btn-outline-warning w-100 py-3">
+      <i class="fas fa-trophy me-2"></i>View All Results
+    </a>
+  </div>
+</div>
+ 
+<!-- Recent Auctions -->
+<div class="card">
+  <div class="card-header py-3">
+    <h5 class="mb-0" style="color:#ffd700;"><i class="fas fa-clock me-2"></i>Recent Auctions</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#0f0f1a;">
+          <tr>
+            <th>Title</th>
+            <th>Starting Price</th>
+            <th>Current Bid</th>
+            <th>Ends At</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for a in recent_auctions %}
+          <tr>
+            <td>{{ a["title"] }}</td>
+            <td>₹{{ "%.2f"|format(a["starting_price"]) }}</td>
+            <td class="price-tag">₹{{ "%.2f"|format(a["highest_bid"]) }}</td>
+            <td>{{ a["end_time"] or "—" }}</td>
+            <td><a href="/auction/{{ a['id'] }}" class="btn btn-sm btn-outline-warning">View</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-3">No auctions yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+ 
+{% else %}
+<!-- ── USER DASHBOARD ── -->
+<div class="d-flex align-items-center mb-4">
+  <div>
+    <h2 style="color:#ffd700;"><i class="fas fa-user me-2"></i>My Dashboard</h2>
+    <p class="text-muted mb-0">Welcome back, <strong style="color:#ffd700;">{{ session.username }}</strong></p>
+  </div>
+  <span class="badge-user ms-3">USER</span>
+</div>
+ 
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <a href="/auctions" class="btn btn-gold btn-lg px-5">
+      <i class="fas fa-gavel me-2"></i>Browse & Bid on Auctions
+    </a>
+  </div>
+</div>
+ 
+<div class="card">
+  <div class="card-header py-3">
+    <h5 class="mb-0" style="color:#ffd700;"><i class="fas fa-history me-2"></i>My Bid History</h5>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead style="background:#0f0f1a;">
+          <tr>
+            <th>Auction</th>
+            <th>Bid Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bid in my_bids %}
+          <tr>
+            <td>{{ bid["title"] }}</td>
+            <td class="price-tag">₹{{ "%.2f"|format(bid["amount"]) }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3" class="text-center text-muted py-3">You haven't placed any bids yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

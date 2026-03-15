@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuctionHub</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    body { background: #0f0f1a; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+    .navbar { background: linear-gradient(90deg, #1a1a2e, #16213e); border-bottom: 1px solid #ffd70033; }
+    .navbar-brand { color: #ffd700 !important; font-weight: 700; font-size: 1.4rem; letter-spacing: 1px; }
+    .nav-link { color: #ccc !important; transition: color 0.2s; }
+    .nav-link:hover, .nav-link.active { color: #ffd700 !important; }
+    .btn-gold { background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; font-weight: 600; border: none; }
+    .btn-gold:hover { background: linear-gradient(135deg, #ffaa00, #ff8800); color: #000; }
+    .card { background: #1a1a2e; border: 1px solid #ffffff15; color: #e0e0e0; border-radius: 12px; }
+    .card-header { background: linear-gradient(135deg, #16213e, #0f3460); border-bottom: 1px solid #ffd70022; border-radius: 12px 12px 0 0 !important; }
+    .form-control, .form-select { background: #0f0f1a; border: 1px solid #ffffff25; color: #e0e0e0; }
+    .form-control:focus, .form-select:focus { background: #0f0f1a; border-color: #ffd700; color: #e0e0e0; box-shadow: 0 0 0 0.2rem #ffd70033; }
+    .table { color: #e0e0e0; }
+    .table-dark { background: #1a1a2e; }
+    .badge-admin { background: #ffd700; color: #000; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+    .badge-user { background: #0f3460; color: #ccc; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; }
+    .alert-success { background: #0d2e1a; border-color: #28a745; color: #75dd96; }
+    .alert-danger { background: #2e0d0d; border-color: #dc3545; color: #f5a3a3; }
+    .auction-card { transition: transform 0.2s, box-shadow 0.2s; }
+    .auction-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px #ffd70022; }
+    .price-tag { color: #ffd700; font-size: 1.2rem; font-weight: 700; }
+    .ended-badge { background: #dc3545; color: #fff; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; }
+    .live-badge { background: #28a745; color: #fff; padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; animation: pulse 1.5s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+    .stat-card { background: linear-gradient(135deg, #1a1a2e, #16213e); border: 1px solid #ffd70022; border-radius: 12px; padding: 20px; text-align: center; }
+    .stat-number { font-size: 2rem; font-weight: 700; color: #ffd700; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="/"><i class="fas fa-gavel me-2"></i>AuctionHub</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center">
+        {% if session.get("user_id") %}
+          <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="fas fa-tachometer-alt me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="/auctions"><i class="fas fa-list me-1"></i>Auctions</a></li>
+          {% if session.get("role") == "admin" %}
+            <li class="nav-item"><a class="nav-link" href="/create"><i class="fas fa-plus-circle me-1"></i>Create Auction</a></li>
+            <li class="nav-item"><a class="nav-link" href="/results"><i class="fas fa-trophy me-1"></i>Results</a></li>
+          {% endif %}
+          <li class="nav-item ms-2">
+            <span class="{{ 'badge-admin' if session.get('role') == 'admin' else 'badge-user' }}">
+              <i class="fas fa-user me-1"></i>{{ session.get("username") }}
+            </span>
+          </li>
+          <li class="nav-item ms-2">
+            <a class="btn btn-sm btn-outline-warning" href="/logout">Logout</a>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+          <li class="nav-item ms-2"><a class="btn btn-gold btn-sm" href="/register">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }} alert-dismissible fade show">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+function startTimer(endTime, elementId) {
+  const el = document.getElementById(elementId);
+  if (!el) return;
+  function update() {
+    const now = new Date();
+    const end = new Date(endTime.replace("T", " "));
+    const diff = end - now;
+    if (diff <= 0) {
+      el.innerHTML = '<span class="ended-badge">Ended</span>';
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = (d > 0 ? d + "d " : "") + h + "h " + m + "m " + s + "s";
+  }
+  update();
+  setInterval(update, 1000);
+}
+</script>
+</body>
+</html>
